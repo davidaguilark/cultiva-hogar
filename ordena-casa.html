@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Cultiva tu Hogar</title>
+<meta name="description" content="Convierte las tareas del hogar y el cuidado de tus mascotas en un jardín que crece contigo.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cultiva">
+<meta name="theme-color" content="#3F5A3B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F1EFE4;
+    --bg-soft: #E7E2D2;
+    --ink: #26332E;
+    --ink-soft: #5B6B60;
+    --green: #6E8B5E;
+    --green-deep: #3F5A3B;
+    --clay: #B5533C;
+    --gold: #C99A44;
+    --plum: #6B5A7A;
+    --card: #FBFAF4;
+    --line: #D8D2BE;
+    --radius: 18px;
+    --shadow: 0 6px 18px rgba(38,51,46,0.08);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    background: var(--bg);
+    position:relative;
+    padding-bottom: 84px;
+  }
+  .display{font-family:'Space Grotesk', sans-serif;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  button{font-family:inherit;}
+
+  header{
+    padding: 22px 20px 16px;
+    background: linear-gradient(180deg, var(--bg-soft), var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .brand{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .brand-text h1{
+    font-size:19px; margin:0; letter-spacing:-0.02em; color: var(--green-deep); line-height:1.2;
+  }
+  .brand-greet{font-size:11.5px; color:var(--ink-soft); margin-top:1px;}
+  .brand-actions{display:flex; align-items:center; gap:8px;}
+  .icon-btn{
+    background: var(--card); border:1px solid var(--line); border-radius:999px;
+    width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:15px; color:var(--green-deep); flex-shrink:0;
+  }
+  .streak-pill{
+    display:flex; align-items:center; gap:5px;
+    background: var(--card);
+    border:1px solid var(--line);
+    padding:6px 10px;
+    border-radius: 999px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .streak-info{
+    display:none; background: var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:12px 14px; font-size:12.5px; color:var(--ink-soft);
+    line-height:1.5; margin-bottom:14px;
+  }
+  .streak-info.show{display:block;}
+  .garden-row{
+    display:flex; align-items:center; gap:16px;
+  }
+  .garden-svg-wrap{
+    width:76px; height:76px; flex-shrink:0;
+    background: var(--card);
+    border-radius: 16px;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line);
+  }
+  .garden-info{flex:1;}
+  .level-name{font-weight:700; font-size:16px; color:var(--green-deep); margin-bottom:2px;}
+  .level-sub{font-size:12px; color:var(--ink-soft); margin-bottom:8px;}
+  .xp-bar-track{
+    width:100%; height:8px; border-radius:6px; background: var(--bg-soft);
+    overflow:hidden; border:1px solid var(--line);
+  }
+  .xp-bar-fill{
+    height:100%; background: linear-gradient(90deg, var(--green), var(--gold));
+    border-radius:6px; transition: width .5s ease;
+  }
+  .xp-label{font-size:11px; color:var(--ink-soft); margin-top:4px;}
+
+  main{flex:1; padding: 18px 20px 8px;}
+  section{display:none;}
+  section.active{display:block; animation: fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  h2.section-title{
+    font-size: 13px; text-transform:uppercase; letter-spacing:0.08em;
+    color: var(--ink-soft); margin: 4px 0 12px; font-weight:700;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+
+  .card{
+    background: var(--card); border:1px solid var(--line);
+    border-radius: var(--radius); padding:16px; margin-bottom:12px;
+    box-shadow: var(--shadow);
+  }
+
+  .mission{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 0; border-bottom:1px solid var(--line);
+  }
+  .mission:last-child{border-bottom:none;}
+  .check-btn{
+    width:30px; height:30px; border-radius:9px; border:2px solid var(--green);
+    background: transparent; flex-shrink:0; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; color:var(--green); transition: all .15s ease;
+  }
+  .check-btn.done{ background:var(--green); color:white; border-color:var(--green);}
+  .mission-name{font-weight:600; font-size:14.5px; flex:1;}
+  .mission-name.done{ text-decoration: line-through; color: var(--ink-soft); }
+  .mission-pts{font-size:12px; color:var(--gold); font-weight:700; white-space:nowrap;}
+  .mission-zone{font-size:11px; color:var(--ink-soft); display:block; margin-top:1px;}
+
+  .empty-hint{
+    text-align:center; color:var(--ink-soft); font-size:13.5px; padding: 18px 6px;
+    line-height:1.5;
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background: var(--green-deep); color:white; border:none;
+    padding:12px 16px; border-radius: 12px; font-weight:600; font-size:14px;
+    cursor:pointer; width:100%; font-family:inherit;
+  }
+  .btn.secondary{
+    background: transparent; color:var(--green-deep); border:1.5px solid var(--green-deep);
+  }
+  .btn.small{width:auto; padding:8px 14px; font-size:13px;}
+  .btn.danger{color:var(--clay); border-color:var(--clay);}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .btn-link{
+    background:none; border:none; color:var(--green-deep); font-weight:600;
+    font-size:12.5px; cursor:pointer; padding:4px 0; font-family:inherit;
+  }
+
+  .zone-card{margin-bottom:12px;}
+  .zone-head{
+    display:flex; align-items:center; gap:10px; cursor:pointer;
+    padding-bottom: 4px;
+  }
+  .zone-icon{font-size:22px;}
+  .zone-title{flex:1; font-weight:700; font-size:15px;}
+  .zone-progress{font-size:12px; color:var(--ink-soft); font-family:'JetBrains Mono', monospace;}
+  .zone-caret{transition: transform .2s ease; color: var(--ink-soft); font-size:12px;}
+  .zone-caret.open{transform: rotate(90deg);}
+  .zone-tasks{max-height:0; overflow:hidden; transition: max-height .3s ease;}
+  .zone-tasks.open{max-height:1400px; margin-top:6px;}
+  .task-row{
+    display:flex; align-items:center; gap:10px; padding:9px 0;
+    border-top:1px solid var(--line);
+  }
+  .task-name{flex:1; font-size:13.5px;}
+  .task-freq{font-size:10.5px; padding:2px 7px; border-radius:999px; background:var(--bg-soft); color:var(--ink-soft); margin-left:6px;}
+  .task-x{
+    background:none; border:none; color:var(--ink-soft); font-size:15px; cursor:pointer;
+    width:24px; height:24px; flex-shrink:0; opacity:.55;
+  }
+  .zone-add-row{padding-top:10px; margin-top:4px; border-top:1px dashed var(--line);}
+
+  .tip-card{
+    text-align:center; padding: 26px 18px;
+  }
+  .tip-icon{font-size:34px; margin-bottom:10px;}
+  .tip-text{font-size:15.5px; line-height:1.5; font-weight:500; margin-bottom:14px;}
+  .tip-cat{font-size:11.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:14px; display:block;}
+  .chip-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; justify-content:center;}
+  .chip{
+    padding:6px 12px; border-radius:999px; border:1px solid var(--line);
+    background: var(--card); font-size:12.5px; cursor:pointer; color:var(--ink-soft); font-weight:600;
+  }
+  .chip.active{ background: var(--green-deep); color:white; border-color:var(--green-deep); }
+
+  .badge-grid{display:grid; grid-template-columns: repeat(2,1fr); gap:10px;}
+  .badge{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:14px 10px; text-align:center;
+  }
+  .badge.locked{opacity:0.4;}
+  .badge-icon{font-size:26px; margin-bottom:6px;}
+  .badge-name{font-size:12px; font-weight:700; margin-bottom:2px;}
+  .badge-desc{font-size:10.5px; color:var(--ink-soft); line-height:1.3;}
+
+  .stats-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;}
+  .stat-num{font-family:'JetBrains Mono', monospace; font-weight:700; font-size:18px; color:var(--green-deep);}
+  .stat-label{font-size:10.5px; color:var(--ink-soft); margin-top:2px;}
+
+  .pet-card{margin-bottom:12px;}
+  .pet-header{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+  .pet-emoji{font-size:38px;}
+  .pet-mood{font-size:12.5px; color:var(--ink-soft);}
+  .pet-type-tag{font-size:10px; padding:1px 8px; border-radius:999px; background:var(--bg-soft); color:var(--ink-soft); margin-left:6px; vertical-align:1px;}
+  .pet-name-row{display:flex; gap:8px; margin-top:8px; align-items:center;}
+  .pet-name-edit{
+    flex:1; padding:9px 11px; border-radius:10px; border:1px solid var(--line);
+    font-family:inherit; font-size:13.5px; background:var(--bg);
+  }
+  .pet-remove{
+    background:transparent; border:1px solid var(--line); color:var(--clay);
+    border-radius:10px; padding:0 12px; cursor:pointer; font-size:13px; height:36px;
+  }
+  .pet-type-select{
+    padding:8px 10px; border-radius:10px; border:1px solid var(--line);
+    font-family:inherit; font-size:12.5px; background:var(--bg); flex-shrink:0;
+  }
+
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:10px 0; gap:12px;}
+  .switch{position:relative; width:44px; height:26px; flex-shrink:0;}
+  .switch input{opacity:0; width:0; height:0;}
+  .slider{position:absolute; inset:0; background:var(--bg-soft); border:1px solid var(--line); border-radius:999px; cursor:pointer; transition:.2s;}
+  .slider:before{content:""; position:absolute; width:18px; height:18px; left:3px; top:2.5px; background:white; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+  input:checked + .slider{background:var(--green);}
+  input:checked + .slider:before{transform: translateX(18px);}
+
+  .field-label{font-size:12px; font-weight:700; color:var(--ink-soft); margin:2px 0 6px; text-transform:uppercase; letter-spacing:.04em;}
+  .form-input, .form-select{
+    width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
+    font-family:inherit; font-size:13.5px; background:var(--bg); margin-bottom:9px;
+  }
+  .form-row{display:flex; gap:8px;}
+  .form-row .form-input, .form-row .form-select{flex:1;}
+  .note-box{
+    background:var(--bg-soft); border:1px solid var(--line); border-radius:12px;
+    padding:11px 13px; font-size:12px; color:var(--ink-soft); line-height:1.55; margin-top:8px;
+  }
+  .time-row{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .time-row input[type=time]{
+    flex:1; padding:9px 10px; border-radius:10px; border:1px solid var(--line);
+    font-family:inherit; font-size:14px; background:var(--bg);
+  }
+  .time-x{background:none; border:none; color:var(--clay); font-size:15px; cursor:pointer; width:26px;}
+  .status-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px;}
+  .status-dot.on{background:var(--green);}
+  .status-dot.off{background:var(--clay);}
+
+  .plant-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px;}
+  .plant-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 6px; text-align:center;
+  }
+  .plant-card.locked{opacity:.32;}
+  .plant-emoji{font-size:27px; margin-bottom:5px;}
+  .plant-name{font-size:10px; font-weight:700; line-height:1.25; min-height:24px;}
+  .plant-count{font-size:9.5px; color:var(--ink-soft); margin-top:2px;}
+  .rarity-tag{display:inline-block; margin-top:4px; font-size:8px; font-weight:700; padding:1.5px 7px; border-radius:999px; text-transform:uppercase; letter-spacing:.03em;}
+  .rarity-comun{background:#E7E2D2; color:var(--ink-soft);}
+  .rarity-poco{background:#DCE7D4; color:var(--green-deep);}
+  .rarity-raro{background:#E4D9EE; color:var(--plum);}
+  .rarity-epico{background:#F5E1B8; color:#8A6413;}
+  .garden-summary{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .garden-summary .stat-num{font-size:16px;}
+
+  nav.tabbar{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; background: var(--card);
+    border-top:1px solid var(--line);
+    display:flex; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    z-index:10;
+  }
+  .tab-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:none; border:none; padding:8px 2px; cursor:pointer; color: var(--ink-soft);
+    font-family:inherit;
+  }
+  .tab-btn.active{color:var(--green-deep);}
+  .tab-icon{font-size:19px;}
+  .tab-label{font-size:10px; font-weight:600;}
+
+  .toast{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%);
+    background: var(--green-deep); color:white; padding:10px 18px; border-radius:999px;
+    font-size:13.5px; font-weight:600; z-index:100; opacity:0; pointer-events:none;
+    transition: opacity .25s ease, top .25s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    white-space:nowrap; max-width:90%; overflow:hidden; text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1; top:24px;}
+
+  ::selection{background: var(--gold); color:white;}
+
+  /* ---------- ONBOARDING / TOUR ---------- */
+  .onboard-overlay{
+    position:fixed; inset:0; z-index:1000; background:var(--bg);
+    width:100%; max-width:480px; margin:0 auto; left:0; right:0;
+    display:flex; flex-direction:column;
+  }
+  .onboard-body{flex:1; display:flex; flex-direction:column; justify-content:center; padding:34px 26px; overflow-y:auto;}
+  .onboard-icon{font-size:52px; text-align:center; margin-bottom:16px;}
+  .onboard-title{font-family:'Space Grotesk', sans-serif; font-size:23px; text-align:center; color:var(--green-deep); margin-bottom:10px; line-height:1.25;}
+  .onboard-sub{text-align:center; color:var(--ink-soft); font-size:14px; line-height:1.55; margin-bottom:26px;}
+  .onboard-opts{display:flex; flex-direction:column; gap:10px;}
+  .onboard-opt{
+    display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:14px;
+    border:1.5px solid var(--line); background:var(--card); cursor:pointer;
+    font-weight:700; font-size:14.5px; color:var(--ink);
+  }
+  .onboard-opt.selected{border-color:var(--green-deep); background:#EAF0E4; color:var(--green-deep);}
+  .onboard-opt .oe{font-size:22px;}
+  .onboard-footer{padding:14px 26px calc(20px + env(safe-area-inset-bottom));}
+  .onboard-dots{display:flex; justify-content:center; gap:6px; margin-bottom:14px;}
+  .onboard-dot{width:6px; height:6px; border-radius:50%; background:var(--line); transition:.2s;}
+  .onboard-dot.active{background:var(--green-deep); width:18px; border-radius:4px;}
+  .onboard-footer-row{display:flex; gap:10px;}
+  .onboard-footer-row .btn{flex:1;}
+  .pet-name-onboard{display:flex; gap:8px; align-items:center; margin-top:10px;}
+  .pet-name-onboard input{flex:1;}
+
+  @media (max-width:360px){
+    .tab-label{font-size:9px;}
+    .badge-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <div class="brand-text">
+        <h1 class="display">🌱 Cultiva tu Hogar</h1>
+        <div class="brand-greet" id="greetLine"></div>
+      </div>
+      <div class="brand-actions">
+        <div class="streak-pill" id="streakPill">🔥 <span id="streakCount">0</span> días</div>
+        <button class="icon-btn" id="settingsBtn" title="Ajustes">⚙️</button>
+      </div>
+    </div>
+    <div class="streak-info" id="streakInfo">
+      <strong>¿Cómo funciona la racha?</strong><br>
+      Completa al menos <strong>1 tarea</strong> (de cualquier zona o de tus mascotas) cada día para que tu racha suba. No importa cuántas hagas, con una alcanza. Si dejas pasar un día completo sin marcar ninguna, la racha vuelve a 0. Tu mejor racha lograda es <span id="bestStreakInline">0</span> días.
+    </div>
+    <div class="garden-row">
+      <div class="garden-svg-wrap" id="gardenSvgWrap"></div>
+      <div class="garden-info">
+        <div class="level-name display" id="levelName">Semilla</div>
+        <div class="level-sub mono" id="xpText">0 XP</div>
+        <div class="xp-bar-track"><div class="xp-bar-fill" id="xpFill" style="width:0%"></div></div>
+        <div class="xp-label" id="xpNext"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- INICIO -->
+    <section id="tab-inicio" class="active">
+      <h2 class="section-title">Misiones de hoy</h2>
+      <div class="card" id="missionsCard"></div>
+      <button class="btn secondary" id="rerollBtn" style="margin-bottom:12px;">🔀 Cambiar misiones</button>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:13px; color:var(--ink-soft); margin-bottom:8px;">¿Sin ánimo de elegir?</div>
+        <button class="btn" id="surpriseBtn">✨ Misión sorpresa</button>
+      </div>
+    </section>
+
+    <!-- ZONAS -->
+    <section id="tab-zonas">
+      <h2 class="section-title">Zonas de la casa</h2>
+      <div id="zonesList"></div>
+    </section>
+
+    <!-- MASCOTAS -->
+    <section id="tab-mascotas">
+      <div id="petsContent"></div>
+    </section>
+
+    <!-- CONSEJOS -->
+    <section id="tab-consejos">
+      <h2 class="section-title">Consejo del día</h2>
+      <div class="card tip-card">
+        <div class="tip-icon" id="tipIcon">💡</div>
+        <span class="tip-cat" id="tipCat">Limpieza</span>
+        <div class="tip-text" id="tipText"></div>
+        <button class="btn small" id="newTipBtn">Otro consejo →</button>
+      </div>
+      <div class="chip-row" id="tipFilters"></div>
+    </section>
+
+    <!-- LOGROS -->
+    <section id="tab-logros">
+      <h2 class="section-title">Tu resumen</h2>
+      <div class="card">
+        <div class="stats-row">
+          <div><div class="stat-num" id="statXp">0</div><div class="stat-label">XP total</div></div>
+          <div><div class="stat-num" id="statTasks">0</div><div class="stat-label">Tareas hechas</div></div>
+          <div><div class="stat-num" id="statBest">0</div><div class="stat-label">Mejor racha</div></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Mi jardín <span class="mono" style="text-transform:none; letter-spacing:0; font-weight:600;" id="gardenCountLabel"></span></h2>
+      <div class="card">
+        <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:12px; line-height:1.5;">Cada día que completes tu primera tarea, una planta nueva y al azar se suma a tu colección. Junta las 16 especies.</div>
+        <div class="plant-grid" id="plantGrid"></div>
+      </div>
+
+      <h2 class="section-title">Logros</h2>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="tab-ajustes">
+      <h2 class="section-title">Ajustes</h2>
+
+      <div class="card">
+        <div class="field-label" style="margin-top:0;">Tu nombre</div>
+        <div class="form-row">
+          <input class="form-input" id="nameInput" placeholder="¿Cómo te llamamos?" style="margin-bottom:0;">
+          <button class="btn small" id="saveNameBtn" style="width:auto;">Guardar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700; font-size:14.5px; margin-bottom:2px;">🔔 Recordatorios diarios</div>
+        <div style="font-size:12px; color:var(--ink-soft); margin-bottom:10px;">Recibe una notificación para no olvidar tus tareas.</div>
+        <div class="toggle-row" style="padding-top:0;">
+          <div style="font-size:13px;"><span class="status-dot" id="notifStatusDot"></span><span id="notifStatusText">Desactivadas</span></div>
+          <label class="switch"><input type="checkbox" id="notifToggle"><span class="slider"></span></label>
+        </div>
+        <div id="notifTimesWrap" style="margin-top:8px;"></div>
+        <button class="btn-link" id="addTimeBtn">+ Agregar horario</button>
+        <div class="note-box">Estas notificaciones funcionan mejor con la app instalada y abierta al menos una vez al día. Si el sistema operativo pone la app a "dormir" en segundo plano por mucho tiempo, puede que no lleguen exactas a la hora — es una limitación normal de las apps web/PWA sin servidor propio, no un error. Si generas el <strong>.apk</strong>, entra a Ajustes de Android → Batería → esta app, y desactiva la optimización de batería para mejorar la puntualidad.</div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-row">
+          <div>
+            <div style="font-weight:600; font-size:14px;">Tengo mascotas</div>
+            <div style="font-size:12px; color:var(--ink-soft);">Activa la pestaña de cuidado animal, con gatos y/o perros</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="petToggle"><span class="slider"></span></label>
+        </div>
+      </div>
+      <div id="petManageCard"></div>
+
+      <h2 class="section-title" style="margin-top:20px;">Personalizar tareas</h2>
+      <div class="card">
+        <div class="field-label" style="margin-top:0;">Elige una zona o mascota</div>
+        <select class="form-select" id="taskManageTarget"></select>
+        <div id="taskManageList"></div>
+        <div class="zone-add-row">
+          <div class="field-label">Agregar tarea nueva</div>
+          <input class="form-input" id="newTaskName" placeholder="Nombre de la tarea">
+          <div class="form-row">
+            <input class="form-input" id="newTaskPts" type="number" min="1" max="100" value="10" placeholder="Puntos">
+            <select class="form-select" id="newTaskFreq">
+              <option value="diario">Diaria</option>
+              <option value="semanal">Semanal</option>
+            </select>
+          </div>
+          <button class="btn small" id="addTaskBtn">+ Añadir tarea</button>
+        </div>
+      </div>
+
+      <button class="btn secondary" id="replayTourBtn" style="margin-top:6px;">🧭 Ver el tour de nuevo</button>
+      <button class="btn secondary danger" id="resetBtn" style="margin-top:10px;">Reiniciar todo mi progreso</button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="inicio"><span class="tab-icon">🏠</span><span class="tab-label">Inicio</span></button>
+    <button class="tab-btn" data-tab="zonas"><span class="tab-icon">🗺️</span><span class="tab-label">Zonas</span></button>
+    <button class="tab-btn" data-tab="mascotas" id="petsTabBtn" style="display:none;"><span class="tab-icon">🐾</span><span class="tab-label">Mascotas</span></button>
+    <button class="tab-btn" data-tab="consejos"><span class="tab-icon">💡</span><span class="tab-label">Consejos</span></button>
+    <button class="tab-btn" data-tab="logros"><span class="tab-icon">🏅</span><span class="tab-label">Logros</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ONBOARDING / TOUR -->
+  <div class="onboard-overlay" id="onboardOverlay" style="display:none;">
+    <div class="onboard-body" id="onboardBody"></div>
+    <div class="onboard-footer">
+      <div class="onboard-dots" id="onboardDots"></div>
+      <div class="onboard-footer-row" id="onboardFooterRow"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+// ---------- DATA ----------
+const ROOMS = [
+  {id:'cocina', name:'Cocina', icon:'🍳', tasks:[
+    {id:'c1',name:'Lavar los platos', pts:5, freq:'diario'},
+    {id:'c2',name:'Limpiar la mesada', pts:5, freq:'diario'},
+    {id:'c3',name:'Sacar la basura', pts:5, freq:'diario'},
+    {id:'c4',name:'Organizar la despensa', pts:15, freq:'semanal'},
+    {id:'c5',name:'Limpiar el refrigerador por dentro', pts:20, freq:'semanal'},
+    {id:'c6',name:'Desengrasar la estufa', pts:15, freq:'semanal'},
+  ]},
+  {id:'bano', name:'Baño', icon:'🛁', tasks:[
+    {id:'b1',name:'Limpiar el inodoro', pts:10, freq:'diario'},
+    {id:'b2',name:'Limpiar el lavamanos', pts:5, freq:'diario'},
+    {id:'b3',name:'Cambiar toallas', pts:5, freq:'semanal'},
+    {id:'b4',name:'Fregar la ducha o bañera', pts:15, freq:'semanal'},
+    {id:'b5',name:'Trapear el piso', pts:10, freq:'semanal'},
+  ]},
+  {id:'sala', name:'Sala', icon:'🛋️', tasks:[
+    {id:'s1',name:'Ordenar cojines y mantas', pts:5, freq:'diario'},
+    {id:'s2',name:'Pasar escoba o aspiradora', pts:10, freq:'diario'},
+    {id:'s3',name:'Quitar el polvo a los muebles', pts:10, freq:'semanal'},
+    {id:'s4',name:'Limpiar vidrios y ventanas', pts:15, freq:'semanal'},
+  ]},
+  {id:'habitacion', name:'Habitación', icon:'🛏️', tasks:[
+    {id:'h1',name:'Tender la cama', pts:5, freq:'diario'},
+    {id:'h2',name:'Recoger la ropa del piso', pts:5, freq:'diario'},
+    {id:'h3',name:'Doblar y guardar ropa limpia', pts:10, freq:'semanal'},
+    {id:'h4',name:'Organizar el clóset', pts:20, freq:'semanal'},
+  ]},
+  {id:'lavanderia', name:'Lavandería', icon:'🧺', tasks:[
+    {id:'l1',name:'Poner una carga de lavado', pts:10, freq:'diario'},
+    {id:'l2',name:'Doblar la ropa limpia', pts:10, freq:'diario'},
+    {id:'l3',name:'Limpiar el filtro de la lavadora', pts:15, freq:'semanal'},
+  ]},
+  {id:'exterior', name:'Exterior', icon:'🌿', tasks:[
+    {id:'e1',name:'Barrer la entrada o patio', pts:10, freq:'diario'},
+    {id:'e2',name:'Regar las plantas', pts:5, freq:'diario'},
+    {id:'e3',name:'Sacar la maleza', pts:15, freq:'semanal'},
+  ]},
+];
+
+const PET_TASKS = {
+  cat: [
+    {id:'ct1', name:'Limpiar el arenero', pts:10, freq:'diario'},
+    {id:'ct2', name:'Rellenar comida y agua', pts:5, freq:'diario'},
+    {id:'ct3', name:'Jugar / enriquecimiento', pts:5, freq:'diario'},
+    {id:'ct4', name:'Cepillar el pelaje', pts:10, freq:'semanal'},
+    {id:'ct5', name:'Cambiar toda la arena', pts:15, freq:'semanal'},
+    {id:'ct6', name:'Revisar rascador y uñas', pts:10, freq:'semanal'},
+    {id:'ct7', name:'Revisar antipulgas y vacunas', pts:15, freq:'semanal'},
+  ],
+  dog: [
+    {id:'dt1', name:'Sacar a pasear', pts:10, freq:'diario'},
+    {id:'dt2', name:'Rellenar comida y agua', pts:5, freq:'diario'},
+    {id:'dt3', name:'Jugar / enriquecimiento', pts:5, freq:'diario'},
+    {id:'dt4', name:'Cepillar el pelaje', pts:10, freq:'semanal'},
+    {id:'dt5', name:'Bañar', pts:15, freq:'semanal'},
+    {id:'dt6', name:'Cortar uñas', pts:10, freq:'semanal'},
+    {id:'dt7', name:'Limpiar cama y juguetes', pts:10, freq:'semanal'},
+    {id:'dt8', name:'Revisar antipulgas y vacunas', pts:15, freq:'semanal'},
+  ],
+};
+const PET_TYPE_LABEL = {cat:'Gato', dog:'Perro'};
+const PET_MOOD = {
+  cat: {good:'😻', ok:'😺', bad:'😿'},
+  dog: {good:'🐶', ok:'🐕', bad:'🥺'},
+};
+
+const LEVELS = [
+  {min:0, name:'Semilla', emoji:'🌱'},
+  {min:50, name:'Brote', emoji:'🌿'},
+  {min:150, name:'Planta joven', emoji:'🪴'},
+  {min:300, name:'Arbusto floreciente', emoji:'🌸'},
+  {min:500, name:'Árbol firme', emoji:'🌳'},
+  {min:800, name:'Jardín en su esplendor', emoji:'🌺'},
+  {min:1200, name:'Maestro Jardinero del Hogar', emoji:'🏡'},
+];
+
+const TIPS = [
+  {cat:'Limpieza', icon:'🧽', text:'Limpia de arriba hacia abajo: así el polvo que cae se recoge al barrer al final.'},
+  {cat:'Limpieza', icon:'🍋', text:'El limón y el bicarbonato quitan el mal olor del refrigerador sin químicos fuertes.'},
+  {cat:'Limpieza', icon:'🧴', text:'Ten un kit de limpieza rápida en cada piso de la casa para no perder tiempo buscando productos.'},
+  {cat:'Organización', icon:'📦', text:'Aplica la regla "un objeto entra, un objeto sale" para que el desorden no se acumule.'},
+  {cat:'Organización', icon:'⏱️', text:'Dedica 10 minutos al final del día a devolver cada cosa a su lugar. Es más fácil que un orden general el fin de semana.'},
+  {cat:'Organización', icon:'🗂️', text:'Agrupa objetos por función, no por tipo: todo lo del desayuno junto, no todo lo "blanco" junto.'},
+  {cat:'Ahorro de tiempo', icon:'🎯', text:'Haz una tarea mientras esperas: pon la lavadora mientras se cocina, seca los platos mientras hierve el agua.'},
+  {cat:'Ahorro de tiempo', icon:'🧺', text:'Clasifica la ropa sucia en el momento en que la quitas, no cuando vayas a lavar.'},
+  {cat:'Ahorro de tiempo', icon:'📋', text:'Divide la limpieza profunda en zonas por día en vez de intentar hacer toda la casa un solo día.'},
+  {cat:'Organización', icon:'🏷️', text:'Etiqueta cajas y gavetas: reduce el tiempo que pasas buscando cosas a la mitad.'},
+  {cat:'Limpieza', icon:'🪟', text:'Limpia los vidrios en un día nublado: con sol directo el líquido se seca antes de tiempo y deja marcas.'},
+  {cat:'Ahorro de tiempo', icon:'🛏️', text:'Tender la cama apenas te levantas toma 2 minutos y cambia la sensación de toda la habitación.'},
+];
+
+const PET_TIPS = [
+  {cat:'Gatos', icon:'🐱', text:'Limpia el arenero al menos una vez al día: los gatos evitan una caja sucia y pueden hacer sus necesidades fuera de ella.'},
+  {cat:'Gatos', icon:'🧂', text:'Cambia toda la arena y lava la bandeja cada 1 a 2 semanas para evitar malos olores acumulados.'},
+  {cat:'Gatos', icon:'🪮', text:'Cepillar a tu gato reduce el pelo suelto en muebles y ayuda a prevenir bolas de pelo.'},
+  {cat:'Gatos', icon:'🐾', text:'Ten al menos un rascador por gato en casa: así protegen sus uñas y de paso tus muebles.'},
+  {cat:'Perros', icon:'🐶', text:'Un paseo diario no solo es ejercicio: también evita ansiedad y comportamiento destructivo en casa.'},
+  {cat:'Perros', icon:'🦷', text:'Cepillar los dientes de tu perro un par de veces por semana previene enfermedad dental a largo plazo.'},
+  {cat:'Perros', icon:'✂️', text:'Corta las uñas cada 3 a 4 semanas: si escuchas que "hacen clic" al caminar, ya es momento.'},
+  {cat:'Perros', icon:'🧴', text:'No bañes a tu perro demasiado seguido: puede resecar su piel. Una vez al mes suele bastar salvo que se ensucie.'},
+];
+
+const BADGES = [
+  {id:'b_first', icon:'🌟', name:'Primer paso', desc:'Completa tu primera tarea', check:(s)=> s.totalCompleted>=1},
+  {id:'b_streak3', icon:'🔥', name:'Racha de 3', desc:'3 días seguidos activos', check:(s)=> s.streak>=3},
+  {id:'b_streak7', icon:'🔥', name:'Racha de 7', desc:'Una semana completa', check:(s)=> s.streak>=7},
+  {id:'b_streak30', icon:'🔥', name:'Racha de 30', desc:'Un mes de constancia', check:(s)=> s.streak>=30},
+  {id:'b_xp100', icon:'🏵️', name:'100 puntos', desc:'Acumula 100 XP en total', check:(s)=> s.xp>=100},
+  {id:'b_xp500', icon:'🎖️', name:'500 puntos', desc:'Acumula 500 XP en total', check:(s)=> s.xp>=500},
+  {id:'b_xp1000', icon:'👑', name:'1000 puntos', desc:'Acumula 1000 XP en total', check:(s)=> s.xp>=1000},
+  {id:'b_allzones', icon:'🏆', name:'Casa impecable', desc:'Termina una tarea en cada zona en un mismo día', check:(s)=> s.allZonesDay===true},
+  {id:'b_pet', icon:'🐈', name:'Cuidador de mascotas', desc:'Completa 10 tareas de tus mascotas', check:(s)=> s.petCompleted>=10},
+  {id:'b_garden5', icon:'🌼', name:'Jardín en crecimiento', desc:'Consigue 5 plantas', check:(s)=> s.gardenCount>=5},
+  {id:'b_garden15', icon:'🌳', name:'Jardín pleno', desc:'Consigue 15 plantas', check:(s)=> s.gardenCount>=15},
+  {id:'b_epic', icon:'✨', name:'Espécimen raro', desc:'Consigue una planta épica', check:(s)=> s.hasEpic===true},
+];
+
+const PLANTS = [
+  {id:'p1', name:'Margarita silvestre', emoji:'🌼', rarity:'comun', weight:22},
+  {id:'p2', name:'Trébol de la suerte', emoji:'☘️', rarity:'comun', weight:22},
+  {id:'p3', name:'Girasol', emoji:'🌻', rarity:'comun', weight:20},
+  {id:'p4', name:'Tulipán', emoji:'🌷', rarity:'comun', weight:20},
+  {id:'p5', name:'Helecho', emoji:'🌿', rarity:'comun', weight:18},
+  {id:'p6', name:'Rosa', emoji:'🌹', rarity:'poco', weight:12},
+  {id:'p7', name:'Hibisco', emoji:'🌺', rarity:'poco', weight:12},
+  {id:'p8', name:'Cerezo en flor', emoji:'🌸', rarity:'poco', weight:12},
+  {id:'p9', name:'Cactus florecido', emoji:'🌵', rarity:'poco', weight:12},
+  {id:'p10', name:'Palmera enana', emoji:'🌴', rarity:'poco', weight:10},
+  {id:'p11', name:'Bambú de la suerte', emoji:'🎍', rarity:'raro', weight:6},
+  {id:'p12', name:'Loto', emoji:'🪷', rarity:'raro', weight:6},
+  {id:'p13', name:'Bonsái', emoji:'🌳', rarity:'raro', weight:6},
+  {id:'p14', name:'Árbol de jade', emoji:'🪴', rarity:'raro', weight:5},
+  {id:'p15', name:'Orquídea dorada', emoji:'🌟', rarity:'epico', weight:2},
+  {id:'p16', name:'Flor de luna', emoji:'💫', rarity:'epico', weight:2},
+];
+const RARITY_LABEL = {comun:'Común', poco:'Poco común', raro:'Raro', epico:'Épico'};
+
+// ---------- STATE ----------
+const todayStr = ()=> new Date().toISOString().slice(0,10);
+const daysBetween = (a,b)=> Math.round((new Date(b)-new Date(a))/86400000);
+const uid = ()=> 'id'+Math.random().toString(36).slice(2,9);
+const pick = (arr)=> arr[Math.floor(Math.random()*arr.length)];
+
+let state = {
+  profile: {name:'', onboarded:false},
+  xp:0,
+  streak:0,
+  bestStreak:0,
+  lastActiveDate:null,
+  taskLast:{},
+  hiddenTasks:[],
+  customTasks:[],           // {id, zoneId, name, pts, freq}
+  petsEnabled:false,
+  pets:[],                  // {id, name, type:'cat'|'dog'}
+  petLog:{},                // { petId: { taskId: dateStr } }
+  hiddenPetTasks:[],        // 'type:taskId'
+  customPetTasks:[],        // {id, type, name, pts, freq}
+  petCompleted:0,
+  totalCompleted:0,
+  tipIndex:0,
+  tipFilter:'Todos',
+  earnedBadges:[],
+  allZonesDay:false,
+  allZonesDate:null,
+  garden:[],                // {plantId, date}
+  gardenLastDate:null,
+  notifications:{enabled:false, times:['09:00','20:00'], permission:'default'}
+};
+
+const STORAGE_KEY = 'cultiva-tu-hogar-state';
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const loaded = JSON.parse(res.value);
+      state = Object.assign({}, state, loaded);
+      state.profile = Object.assign({name:'', onboarded:false}, loaded.profile||{});
+      state.notifications = Object.assign({enabled:false, times:['09:00','20:00'], permission:'default'}, loaded.notifications||{});
+      // migración desde versión anterior solo-gatos
+      if(loaded.catsEnabled && (!loaded.pets || loaded.pets.length===0) && loaded.cats){
+        state.petsEnabled = true;
+        state.pets = loaded.cats.map(c=>({id:c.id, name:c.name, type:'cat'}));
+        state.petLog = loaded.catLog || {};
+        state.petCompleted = loaded.catCompleted || 0;
+      }
+    }
+  }catch(e){
+    console.log('No hay progreso guardado todavía, empezando de cero.', e);
+  }
+  applyDailyReset();
+  renderAll();
+  if(!state.profile.onboarded){
+    startOnboarding(false);
+  }
+  setupNotificationLoop();
+}
+
+let saveTimer=null;
+function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    }catch(e){
+      console.log('No se pudo guardar el progreso ahora mismo.', e);
+    }
+  }, 250);
+}
+
+function applyDailyReset(){
+  const today = todayStr();
+  if(state.lastActiveDate && state.lastActiveDate !== today){
+    const gap = daysBetween(state.lastActiveDate, today);
+    if(gap > 1){ state.streak = 0; }
+    state.allZonesDay = false;
+  }
+}
+
+// ---------- TASK HELPERS (con personalización) ----------
+function zoneTasks(zone){
+  const custom = state.customTasks.filter(t=>t.zoneId===zone.id);
+  return zone.tasks.filter(t=>!state.hiddenTasks.includes(t.id)).concat(custom);
+}
+function petTaskList(type){
+  const custom = state.customPetTasks.filter(t=>t.type===type);
+  return (PET_TASKS[type]||[]).filter(t=>!state.hiddenPetTasks.includes(type+':'+t.id)).concat(custom);
+}
+
+// ---------- LEVEL HELPERS ----------
+function getLevel(xp){
+  let current = LEVELS[0];
+  for(const l of LEVELS){ if(xp>=l.min) current=l; }
+  return current;
+}
+function getNextLevel(xp){
+  for(const l of LEVELS){ if(l.min>xp) return l; }
+  return null;
+}
+
+// ---------- GARDEN GROWTH SVG (nivel de la casa) ----------
+function gardenSvg(levelIndex){
+  const stages = [
+    `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#E7E2D2"/><ellipse cx="30" cy="40" rx="6" ry="4" fill="#8B6A3F"/><path d="M30 40 C30 30 26 26 24 20" stroke="#6E8B5E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#E7E2D2"/><path d="M30 44 V22" stroke="#6E8B5E" stroke-width="3" stroke-linecap="round"/><path d="M30 26 C22 22 18 26 16 20" stroke="#6E8B5E" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 30 C38 26 42 30 44 24" stroke="#6E8B5E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#E7E2D2"/><path d="M30 46 V18" stroke="#3F5A3B" stroke-width="3" stroke-linecap="round"/><ellipse cx="20" cy="24" rx="9" ry="5" fill="#6E8B5E" transform="rotate(-25 20 24)"/><ellipse cx="40" cy="30" rx="9" ry="5" fill="#6E8B5E" transform="rotate(25 40 30)"/><ellipse cx="24" cy="36" rx="8" ry="4.5" fill="#6E8B5E" transform="rotate(-15 24 36)"/></svg>`,
+    `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#E7E2D2"/><path d="M30 46 V22" stroke="#3F5A3B" stroke-width="3"/><ellipse cx="18" cy="26" rx="10" ry="6" fill="#6E8B5E" transform="rotate(-20 18 26)"/><ellipse cx="42" cy="26" rx="10" ry="6" fill="#6E8B5E" transform="rotate(20 42 26)"/><circle cx="30" cy="16" r="6" fill="#C99A44"/><circle cx="20" cy="18" r="4" fill="#B5533C"/><circle cx="40" cy="18" r="4" fill="#B5533C"/></svg>`,
+    `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#E7E2D2"/><rect x="27" y="30" width="6" height="18" rx="2" fill="#8B6A3F"/><circle cx="30" cy="22" r="16" fill="#6E8B5E"/><circle cx="20" cy="28" r="10" fill="#7C9E6B"/><circle cx="40" cy="28" r="10" fill="#7C9E6B"/></svg>`,
+    `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#E7E2D2"/><rect x="27" y="32" width="6" height="16" rx="2" fill="#8B6A3F"/><circle cx="30" cy="24" r="15" fill="#6E8B5E"/><circle cx="16" cy="30" r="4" fill="#C99A44"/><circle cx="44" cy="30" r="4" fill="#B5533C"/><circle cx="14" cy="42" r="3" fill="#B5533C"/><circle cx="46" cy="40" r="3" fill="#C99A44"/></svg>`,
+    `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#E7E2D2"/><rect x="27" y="34" width="6" height="14" rx="2" fill="#8B6A3F"/><circle cx="30" cy="22" r="16" fill="#3F5A3B"/><circle cx="18" cy="26" r="6" fill="#6E8B5E"/><circle cx="42" cy="26" r="6" fill="#6E8B5E"/><circle cx="12" cy="40" r="3" fill="#C99A44"/><circle cx="48" cy="42" r="3" fill="#B5533C"/><circle cx="24" cy="46" r="2.5" fill="#B5533C"/><circle cx="36" cy="46" r="2.5" fill="#C99A44"/></svg>`,
+  ];
+  return stages[Math.min(levelIndex, stages.length-1)];
+}
+
+// ---------- TOAST ----------
+let toastTimer=null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2000);
+}
+
+// ---------- PENDING HELPERS ----------
+function isTaskPending(task){
+  const last = state.taskLast[task.id];
+  if(!last) return true;
+  if(task.freq==='diario') return last !== todayStr();
+  return daysBetween(last, todayStr()) >= 7;
+}
+function isPetTaskPending(petId, task){
+  const log = state.petLog[petId] || {};
+  const last = log[task.id];
+  if(!last) return true;
+  if(task.freq==='diario') return last !== todayStr();
+  return daysBetween(last, todayStr()) >= 7;
+}
+
+// ---------- GARDEN COLLECTION ----------
+function weightedPlant(){
+  const total = PLANTS.reduce((s,p)=>s+p.weight,0);
+  let r = Math.random()*total;
+  for(const p of PLANTS){ r -= p.weight; if(r<=0) return p; }
+  return PLANTS[0];
+}
+function maybeGrantPlant(){
+  const today = todayStr();
+  if(state.gardenLastDate === today) return null;
+  state.gardenLastDate = today;
+  const plant = weightedPlant();
+  state.garden.push({plantId:plant.id, date:today});
+  return plant;
+}
+
+// ---------- COMPLETING TASKS ----------
+function registerActivity(){
+  const today = todayStr();
+  if(state.lastActiveDate !== today){
+    if(state.lastActiveDate){
+      const gap = daysBetween(state.lastActiveDate, today);
+      state.streak = gap===1 ? state.streak+1 : 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastActiveDate = today;
+    if(state.streak > state.bestStreak) state.bestStreak = state.streak;
+  }
+}
+
+function afterComplete(){
+  registerActivity();
+  const today = todayStr();
+  checkAllZones(today);
+  const plant = maybeGrantPlant();
+  checkBadges();
+  saveState();
+  renderAll();
+  if(plant){
+    setTimeout(()=> showToast(`${plant.emoji} ¡Nueva planta! ${plant.name} se sumó a tu jardín`), 600);
+  }
+}
+
+function completeTask(taskId){
+  const today = todayStr();
+  const task = ROOMS.flatMap(zoneTasks).find(t=>t.id===taskId);
+  if(!task) return;
+  state.taskLast[taskId]=today;
+  state.xp += task.pts;
+  state.totalCompleted++;
+  showToast(`+${task.pts} XP · ${task.name}`);
+  afterComplete();
+}
+
+function completePetTask(petId, taskId){
+  const today = todayStr();
+  const petObj = state.pets.find(p=>p.id===petId);
+  if(!petObj) return;
+  const task = petTaskList(petObj.type).find(t=>t.id===taskId);
+  if(!task) return;
+  if(!state.petLog[petId]) state.petLog[petId] = {};
+  state.petLog[petId][taskId] = today;
+  state.xp += task.pts;
+  state.totalCompleted++;
+  state.petCompleted++;
+  showToast(`+${task.pts} XP · ${task.name} (${petObj.name})`);
+  afterComplete();
+}
+
+function checkAllZones(today){
+  if(state.allZonesDate === today) return;
+  const allDone = ROOMS.every(room=> zoneTasks(room).some(t=> state.taskLast[t.id]===today));
+  if(allDone){ state.allZonesDay = true; state.allZonesDate = today; }
+}
+
+function checkBadges(){
+  const snapshot = {
+    xp:state.xp, streak:state.streak, totalCompleted:state.totalCompleted,
+    petCompleted:state.petCompleted, allZonesDay:state.allZonesDay,
+    gardenCount:state.garden.length,
+    hasEpic: state.garden.some(g=> (PLANTS.find(p=>p.id===g.plantId)||{}).rarity==='epico')
+  };
+  BADGES.forEach(b=>{
+    if(!state.earnedBadges.includes(b.id) && b.check(snapshot)){
+      state.earnedBadges.push(b.id);
+      setTimeout(()=> showToast(`🏅 ¡Logro desbloqueado! ${b.name}`), 1100);
+    }
+  });
+}
+
+// ---------- RENDER ----------
+function renderHeader(){
+  const level = getLevel(state.xp);
+  const levelIdx = LEVELS.indexOf(level);
+  const next = getNextLevel(state.xp);
+  document.getElementById('gardenSvgWrap').innerHTML = gardenSvg(levelIdx);
+  document.getElementById('levelName').textContent = level.emoji+' '+level.name;
+  document.getElementById('xpText').textContent = state.xp+' XP';
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('bestStreakInline').textContent = state.bestStreak;
+  document.getElementById('greetLine').textContent = state.profile.name ? `Hola, ${state.profile.name} 👋` : '';
+  if(next){
+    const span = next.min - level.min;
+    const progress = span>0 ? ((state.xp-level.min)/span)*100 : 100;
+    document.getElementById('xpFill').style.width = Math.min(100,progress)+'%';
+    document.getElementById('xpNext').textContent = (next.min-state.xp)+' XP para "'+next.name+'"';
+  } else {
+    document.getElementById('xpFill').style.width='100%';
+    document.getElementById('xpNext').textContent = 'Nivel máximo alcanzado 🎉';
+  }
+}
+
+let missionIds = null;
+function pickMissions(force){
+  const allPending = ROOMS.flatMap(r=> zoneTasks(r).filter(isTaskPending).map(t=>({...t, zone:r.name, icon:r.icon, uid:t.id})));
+  if(state.petsEnabled){
+    state.pets.forEach(petObj=>{
+      petTaskList(petObj.type).filter(t=>isPetTaskPending(petObj.id,t)).forEach(t=>{
+        allPending.push({...t, zone:petObj.name, icon: petObj.type==='dog'?'🐶':'🐱', isPet:true, petId:petObj.id, uid:t.id+'-'+petObj.id});
+      });
+    });
+  }
+  if(!missionIds || force){
+    const shuffled = allPending.sort(()=>Math.random()-0.5);
+    missionIds = shuffled.slice(0,4).map(t=>t.uid);
+  }
+  return allPending.filter(t=> missionIds.includes(t.uid));
+}
+
+function renderMissions(force){
+  const card = document.getElementById('missionsCard');
+  const missions = pickMissions(force);
+  if(missions.length===0){
+    card.innerHTML = '<div class="empty-hint">🎉 ¡No quedan misiones pendientes por hoy! Disfruta tu casa en orden, o visita "Zonas" para adelantar tareas semanales.</div>';
+    return;
+  }
+  card.innerHTML = missions.map(t=>{
+    const done = t.isPet ? !isPetTaskPending(t.petId,t) : !isTaskPending(t);
+    return `<div class="mission">
+      <button class="check-btn ${done?'done':''}" data-uid="${t.uid}">${done?'✓':''}</button>
+      <div>
+        <div class="mission-name ${done?'done':''}">${t.name}</div>
+        <span class="mission-zone">${t.icon} ${t.zone}</span>
+      </div>
+      <div class="mission-pts">+${t.pts}</div>
+    </div>`;
+  }).join('');
+  card.querySelectorAll('.check-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const m = missions.find(x=>x.uid===btn.getAttribute('data-uid'));
+      if(!m) return;
+      if(m.isPet) completePetTask(m.petId, m.id); else completeTask(m.id);
+    });
+  });
+}
+
+let openZone = null;
+function renderZones(){
+  const el = document.getElementById('zonesList');
+  el.innerHTML = ROOMS.map(room=>{
+    const tasks = zoneTasks(room);
+    const doneCount = tasks.filter(t=>!isTaskPending(t)).length;
+    const isOpen = openZone===room.id;
+    return `<div class="card zone-card">
+      <div class="zone-head" data-zone="${room.id}">
+        <div class="zone-icon">${room.icon}</div>
+        <div class="zone-title">${room.name}</div>
+        <div class="zone-progress">${doneCount}/${tasks.length}</div>
+        <div class="zone-caret ${isOpen?'open':''}">▶</div>
+      </div>
+      <div class="zone-tasks ${isOpen?'open':''}">
+        ${tasks.map(t=>{
+          const done = !isTaskPending(t);
+          return `<div class="task-row">
+            <button class="check-btn" style="width:24px;height:24px;border-radius:7px;" data-task="${t.id}">${done?'✓':''}</button>
+            <div class="task-name">${t.name}<span class="task-freq">${t.freq}</span></div>
+            <div class="mission-pts">+${t.pts}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.zone-head').forEach(h=>{
+    h.addEventListener('click', ()=>{
+      const id = h.getAttribute('data-zone');
+      openZone = openZone===id ? null : id;
+      renderZones();
+    });
+  });
+  el.querySelectorAll('.check-btn').forEach(b=> b.addEventListener('click', ()=> completeTask(b.getAttribute('data-task'))));
+}
+
+function petMood(petObj){
+  const pending = petTaskList(petObj.type).filter(t=>isPetTaskPending(petObj.id,t)).length;
+  const m = PET_MOOD[petObj.type] || PET_MOOD.cat;
+  if(pending===0) return {e:m.good, t:'¡Feliz y consentido hoy!'};
+  if(pending<=2) return {e:m.ok, t:'Contento, pero espera un poco de atención.'};
+  return {e:m.bad, t:'Necesita cuidado pronto.'};
+}
+
+function renderPets(){
+  const el = document.getElementById('petsContent');
+  if(!state.petsEnabled || state.pets.length===0){
+    el.innerHTML = `<div class="card" style="text-align:center; padding:30px 16px;">
+      <div style="font-size:36px; margin-bottom:8px;">🐾</div>
+      <div style="font-weight:600; margin-bottom:6px;">Aún no has agregado mascotas</div>
+      <div style="font-size:13px; color:var(--ink-soft);">Ve a Ajustes (⚙️) para activar "Tengo mascotas" y agregar sus nombres.</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML = `<h2 class="section-title">Cuidado animal</h2>` + state.pets.map(petObj=>{
+    const mood = petMood(petObj);
+    const tasks = petTaskList(petObj.type);
+    return `<div class="card pet-card">
+      <div class="pet-header">
+        <div class="pet-emoji">${mood.e}</div>
+        <div>
+          <div style="font-weight:700;">${petObj.name}<span class="pet-type-tag">${PET_TYPE_LABEL[petObj.type]}</span></div>
+          <div class="pet-mood">${mood.t}</div>
+        </div>
+      </div>
+      ${tasks.map(t=>{
+        const done = !isPetTaskPending(petObj.id,t);
+        return `<div class="task-row" style="border-top:1px solid var(--line); padding:10px 0;">
+          <button class="check-btn" style="width:26px;height:26px;border-radius:8px;" data-pet="${petObj.id}" data-task="${t.id}">${done?'✓':''}</button>
+          <div class="task-name">${t.name}<span class="task-freq">${t.freq}</span></div>
+          <div class="mission-pts">+${t.pts}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.check-btn').forEach(b=> b.addEventListener('click', ()=> completePetTask(b.getAttribute('data-pet'), b.getAttribute('data-task'))));
+}
+
+function renderPetManage(){
+  const el = document.getElementById('petManageCard');
+  if(!state.petsEnabled){ el.innerHTML=''; return; }
+  el.innerHTML = `<div class="card">
+    <div style="font-weight:600; font-size:13.5px; margin-bottom:8px;">Tus mascotas</div>
+    ${state.pets.map(petObj=>`
+      <div class="pet-name-row">
+        <select class="pet-type-select" data-pettype="${petObj.id}">
+          <option value="cat" ${petObj.type==='cat'?'selected':''}>🐱 Gato</option>
+          <option value="dog" ${petObj.type==='dog'?'selected':''}>🐶 Perro</option>
+        </select>
+        <input class="pet-name-edit" data-pet="${petObj.id}" value="${petObj.name}" placeholder="Nombre">
+        <button class="pet-remove" data-remove="${petObj.id}" ${state.pets.length<=1?'disabled style="opacity:.35;"':''}>✕</button>
+      </div>
+    `).join('')}
+    <button class="btn secondary" id="addPetBtn" style="margin-top:12px;">+ Agregar otra mascota</button>
+  </div>`;
+  el.querySelectorAll('.pet-name-edit').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const petObj = state.pets.find(c=>c.id===inp.getAttribute('data-pet'));
+      if(petObj){ petObj.name = inp.value.trim() || (petObj.type==='dog'?'Perro':'Gato'); saveState(); renderPets(); }
+    });
+  });
+  el.querySelectorAll('.pet-type-select').forEach(sel=>{
+    sel.addEventListener('change', ()=>{
+      const petObj = state.pets.find(c=>c.id===sel.getAttribute('data-pettype'));
+      if(petObj){ petObj.type = sel.value; saveState(); renderPets(); renderPetManage(); renderTaskManageTargets(); }
+    });
+  });
+  el.querySelectorAll('.pet-remove').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(state.pets.length<=1) return;
+      const id = btn.getAttribute('data-remove');
+      state.pets = state.pets.filter(c=>c.id!==id);
+      delete state.petLog[id];
+      saveState();
+      renderPetManage();
+      renderPets();
+      renderAll();
+    });
+  });
+  const addBtn = document.getElementById('addPetBtn');
+  if(addBtn) addBtn.addEventListener('click', ()=>{
+    state.pets.push({id:uid(), name:'Mascota '+(state.pets.length+1), type:'cat'});
+    saveState();
+    renderPetManage();
+    renderPets();
+    renderTaskManageTargets();
+  });
+}
+
+function renderTips(){
+  const allTips = state.petsEnabled ? TIPS.concat(PET_TIPS) : TIPS;
+  const cats = ['Todos', ...Array.from(new Set(allTips.map(t=>t.cat)))];
+  document.getElementById('tipFilters').innerHTML = cats.map(c=>
+    `<button class="chip ${state.tipFilter===c?'active':''}" data-cat="${c}">${c}</button>`
+  ).join('');
+  document.querySelectorAll('#tipFilters .chip').forEach(c=> c.addEventListener('click', ()=>{
+    state.tipFilter = c.getAttribute('data-cat');
+    state.tipIndex = 0;
+    saveState();
+    renderTips();
+  }));
+  const filtered = state.tipFilter==='Todos' ? allTips : allTips.filter(t=>t.cat===state.tipFilter);
+  const list = filtered.length ? filtered : allTips;
+  const tip = list[state.tipIndex % list.length];
+  document.getElementById('tipIcon').textContent = tip.icon;
+  document.getElementById('tipCat').textContent = tip.cat;
+  document.getElementById('tipText').textContent = tip.text;
+}
+
+function renderBadges(){
+  document.getElementById('badgeGrid').innerHTML = BADGES.map(b=>{
+    const earned = state.earnedBadges.includes(b.id);
+    return `<div class="badge ${earned?'':'locked'}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('statXp').textContent = state.xp;
+  document.getElementById('statTasks').textContent = state.totalCompleted;
+  document.getElementById('statBest').textContent = state.bestStreak;
+}
+
+function renderGarden(){
+  const counts = {};
+  state.garden.forEach(g=> counts[g.plantId] = (counts[g.plantId]||0)+1);
+  document.getElementById('gardenCountLabel').textContent = `${Object.keys(counts).length}/${PLANTS.length} especies`;
+  document.getElementById('plantGrid').innerHTML = PLANTS.map(p=>{
+    const n = counts[p.id]||0;
+    const locked = n===0;
+    return `<div class="plant-card ${locked?'locked':''}">
+      <div class="plant-emoji">${locked?'❔':p.emoji}</div>
+      <div class="plant-name">${locked?'???':p.name}</div>
+      ${n>1?`<div class="plant-count">x${n}</div>`:''}
+      <div class="rarity-tag rarity-${p.rarity}">${RARITY_LABEL[p.rarity]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ---------- PERSONALIZAR TAREAS ----------
+function taskManageTargets(){
+  const targets = ROOMS.map(r=>({id:'zone:'+r.id, label:r.icon+' '+r.name}));
+  if(state.petsEnabled){
+    const types = Array.from(new Set(state.pets.map(p=>p.type)));
+    types.forEach(t=> targets.push({id:'pet:'+t, label:(t==='dog'?'🐶 Tareas de perros':'🐱 Tareas de gatos')}));
+  }
+  return targets;
+}
+function renderTaskManageTargets(){
+  const sel = document.getElementById('taskManageTarget');
+  const targets = taskManageTargets();
+  const prev = sel.value;
+  sel.innerHTML = targets.map(t=>`<option value="${t.id}">${t.label}</option>`).join('');
+  if(targets.some(t=>t.id===prev)) sel.value = prev;
+  renderTaskManageList();
+}
+function currentTarget(){
+  const val = document.getElementById('taskManageTarget').value;
+  if(!val) return null;
+  const [kind, key] = val.split(':');
+  return {kind, key};
+}
+function renderTaskManageList(){
+  const wrap = document.getElementById('taskManageList');
+  const target = currentTarget();
+  if(!target){ wrap.innerHTML=''; return; }
+  let tasks = [];
+  if(target.kind==='zone'){
+    const zone = ROOMS.find(r=>r.id===target.key);
+    tasks = zone ? zoneTasks(zone).map(t=>({...t, removeKey:t.id, isCustom: state.customTasks.some(c=>c.id===t.id)})) : [];
+  } else {
+    tasks = petTaskList(target.key).map(t=>({...t, removeKey:t.id, isCustom: state.customPetTasks.some(c=>c.id===t.id)}));
+  }
+  wrap.innerHTML = tasks.map(t=>`
+    <div class="task-row">
+      <div class="task-name">${t.name}<span class="task-freq">${t.freq}</span></div>
+      <div class="mission-pts">+${t.pts}</div>
+      <button class="task-x" data-remove="${t.removeKey}" title="Quitar tarea">✕</button>
+    </div>
+  `).join('') || '<div class="empty-hint" style="padding:10px 4px;">No hay tareas en esta categoría.</div>';
+  wrap.querySelectorAll('.task-x').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const taskId = btn.getAttribute('data-remove');
+      if(target.kind==='zone'){
+        if(state.customTasks.some(c=>c.id===taskId)){
+          state.customTasks = state.customTasks.filter(c=>c.id!==taskId);
+        } else {
+          if(!state.hiddenTasks.includes(taskId)) state.hiddenTasks.push(taskId);
+        }
+      } else {
+        if(state.customPetTasks.some(c=>c.id===taskId)){
+          state.customPetTasks = state.customPetTasks.filter(c=>c.id!==taskId);
+        } else {
+          const key = target.key+':'+taskId;
+          if(!state.hiddenPetTasks.includes(key)) state.hiddenPetTasks.push(key);
+        }
+      }
+      saveState();
+      renderTaskManageList();
+      renderZones();
+      renderPets();
+      showToast('Tarea eliminada de tu lista');
+    });
+  });
+}
+document.getElementById('taskManageTarget').addEventListener('change', renderTaskManageList);
+document.getElementById('addTaskBtn').addEventListener('click', ()=>{
+  const target = currentTarget();
+  if(!target) return;
+  const nameInput = document.getElementById('newTaskName');
+  const name = nameInput.value.trim();
+  if(!name){ showToast('Escribe un nombre para la tarea'); return; }
+  const pts = Math.max(1, Math.min(100, parseInt(document.getElementById('newTaskPts').value,10) || 10));
+  const freq = document.getElementById('newTaskFreq').value;
+  if(target.kind==='zone'){
+    state.customTasks.push({id:uid(), zoneId:target.key, name, pts, freq});
+  } else {
+    state.customPetTasks.push({id:uid(), type:target.key, name, pts, freq});
+  }
+  nameInput.value='';
+  saveState();
+  renderTaskManageList();
+  renderZones();
+  renderPets();
+  showToast('✅ Tarea añadida');
+});
+
+// ---------- NOTIFICACIONES ----------
+function renderNotifSettings(){
+  const dot = document.getElementById('notifStatusDot');
+  const text = document.getElementById('notifStatusText');
+  const on = state.notifications.enabled && Notification && Notification.permission==='granted';
+  dot.className = 'status-dot ' + (on?'on':'off');
+  text.textContent = on ? 'Activadas' : 'Desactivadas';
+  document.getElementById('notifToggle').checked = !!on;
+  const wrap = document.getElementById('notifTimesWrap');
+  wrap.innerHTML = state.notifications.times.map((t,i)=>`
+    <div class="time-row">
+      <input type="time" data-idx="${i}" value="${t}">
+      <button class="time-x" data-remove-time="${i}" ${state.notifications.times.length<=1?'disabled style="opacity:.3;"':''}>✕</button>
+    </div>
+  `).join('');
+  wrap.querySelectorAll('input[type=time]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const i = parseInt(inp.getAttribute('data-idx'),10);
+      state.notifications.times[i] = inp.value;
+      saveState();
+    });
+  });
+  wrap.querySelectorAll('[data-remove-time]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = parseInt(btn.getAttribute('data-remove-time'),10);
+      if(state.notifications.times.length<=1) return;
+      state.notifications.times.splice(i,1);
+      saveState();
+      renderNotifSettings();
+    });
+  });
+}
+document.getElementById('addTimeBtn').addEventListener('click', ()=>{
+  if(state.notifications.times.length>=4){ showToast('Máximo 4 horarios'); return; }
+  state.notifications.times.push('12:00');
+  saveState();
+  renderNotifSettings();
+});
+document.getElementById('notifToggle').addEventListener('change', async (e)=>{
+  if(e.target.checked){
+    if(!('Notification' in window)){
+      showToast('Tu navegador no soporta notificaciones');
+      e.target.checked = false; return;
+    }
+    let perm = Notification.permission;
+    if(perm==='default') perm = await Notification.requestPermission();
+    state.notifications.permission = perm;
+    if(perm==='granted'){
+      state.notifications.enabled = true;
+      showToast('🔔 Recordatorios activados');
+      tryRegisterPeriodicSync();
+    } else {
+      state.notifications.enabled = false;
+      showToast('Debes permitir notificaciones desde el navegador');
+    }
+  } else {
+    state.notifications.enabled = false;
+  }
+  saveState();
+  renderNotifSettings();
+});
+
+const NOTIF_MESSAGES = [
+  'Tienes misiones pendientes hoy en tu hogar 🏡',
+  'Un ratito de orden hoy también cuenta. Revisa tus misiones 🌱',
+  '¿Ya le diste su cuidado del día a tus mascotas? 🐾',
+  'Tu jardín está esperando: completa una tarea y gana una planta nueva 🌸',
+];
+function fireLocalNotification(){
+  const body = pick(NOTIF_MESSAGES);
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistration().then(reg=>{
+      if(reg){ reg.active && reg.active.postMessage({type:'SHOW_NOTIFICATION', title:'🌱 Cultiva tu Hogar', body}); }
+      else if(Notification.permission==='granted'){ new Notification('🌱 Cultiva tu Hogar', {body}); }
+    }).catch(()=>{
+      if(Notification.permission==='granted') new Notification('🌱 Cultiva tu Hogar', {body});
+    });
+  } else if(Notification.permission==='granted'){
+    new Notification('🌱 Cultiva tu Hogar', {body});
+  }
+}
+function setupNotificationLoop(){
+  setInterval(()=>{
+    if(!state.notifications.enabled || !('Notification' in window) || Notification.permission!=='granted') return;
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const cur = hh+':'+mm;
+    const today = todayStr();
+    state.notifications.times.forEach((t,i)=>{
+      const flagKey = '_lastFired'+i;
+      if(t===cur && state.notifications[flagKey]!==today){
+        state.notifications[flagKey] = today;
+        saveState();
+        fireLocalNotification();
+      }
+    });
+  }, 20000);
+}
+function tryRegisterPeriodicSync(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.ready.then(async (reg)=>{
+      try{
+        if('periodicSync' in reg){
+          const status = await navigator.permissions.query({name:'periodic-background-sync'});
+          if(status.state==='granted'){
+            await reg.periodicSync.register('cultiva-recordatorio', {minInterval: 12*60*60*1000});
+          }
+        }
+      }catch(e){ /* no soportado en este navegador, no pasa nada */ }
+    });
+  }
+}
+
+// ---------- AJUSTES GENERALES ----------
+document.getElementById('nameInput').addEventListener('input', ()=>{});
+document.getElementById('saveNameBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('nameInput').value.trim();
+  state.profile.name = val;
+  saveState();
+  renderHeader();
+  showToast('Nombre guardado');
+});
+document.getElementById('petToggle').addEventListener('change', (e)=>{
+  state.petsEnabled = e.target.checked;
+  if(state.petsEnabled && state.pets.length===0){
+    state.pets.push({id:uid(), name:'Michi', type:'cat'});
+  }
+  saveState();
+  renderAll();
+  if(state.petsEnabled) showToast('🐾 Módulo de mascotas activado');
+});
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('¿Seguro que quieres borrar todo tu progreso? Esta acción no se puede deshacer.')){
+    const keepName = state.profile.name;
+    state = {
+      profile:{name:keepName, onboarded:true}, xp:0, streak:0, bestStreak:0, lastActiveDate:null,
+      taskLast:{}, hiddenTasks:[], customTasks:[], petsEnabled:false, pets:[], petLog:{},
+      hiddenPetTasks:[], customPetTasks:[], petCompleted:0, totalCompleted:0, tipIndex:0, tipFilter:'Todos',
+      earnedBadges:[], allZonesDay:false, allZonesDate:null, garden:[], gardenLastDate:null,
+      notifications:{enabled:false, times:['09:00','20:00'], permission:'default'}
+    };
+    missionIds = null;
+    saveState();
+    renderAll();
+    showToast('Progreso reiniciado');
+  }
+});
+
+function renderAll(){
+  renderHeader();
+  renderMissions(false);
+  renderZones();
+  renderPets();
+  renderPetManage();
+  renderTips();
+  renderBadges();
+  renderGarden();
+  renderTaskManageTargets();
+  renderNotifSettings();
+  document.getElementById('petToggle').checked = state.petsEnabled;
+  document.getElementById('petsTabBtn').style.display = state.petsEnabled ? 'flex' : 'none';
+  document.getElementById('nameInput').value = state.profile.name || '';
+}
+
+// ---------- NAV ----------
+function activateTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+  const btn = document.querySelector('.tab-btn[data-tab="'+name+'"]');
+  if(btn) btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> activateTab(btn.getAttribute('data-tab')));
+});
+document.getElementById('settingsBtn').addEventListener('click', ()=> activateTab('ajustes'));
+
+document.getElementById('streakPill').addEventListener('click', ()=>{
+  document.getElementById('streakInfo').classList.toggle('show');
+});
+
+document.getElementById('rerollBtn').addEventListener('click', ()=> renderMissions(true));
+document.getElementById('surpriseBtn').addEventListener('click', ()=>{
+  const missions = pickMissions(false).filter(t=> t.isPet ? isPetTaskPending(t.petId,t) : isTaskPending(t));
+  if(missions.length===0){ showToast('¡Ya no quedan misiones pendientes! 🎉'); return; }
+  const choice = missions[Math.floor(Math.random()*missions.length)];
+  if(choice.isPet) completePetTask(choice.petId, choice.id); else completeTask(choice.id);
+});
+document.getElementById('newTipBtn').addEventListener('click', ()=>{
+  state.tipIndex++;
+  saveState();
+  renderTips();
+});
+document.getElementById('replayTourBtn').addEventListener('click', ()=> startOnboarding(true));
+
+// ================= ONBOARDING + TOUR =================
+let ob = {step:0, petChoice:'none', petName:''};
+const TOUR_STEPS = [
+  {icon:'🏠', title:'Pestaña Inicio', sub:'Aquí verás cada día 4 misiones al azar, elegidas entre tus tareas pendientes. Márcalas hechas y gana XP para tu jardín.'},
+  {icon:'🗺️', title:'Pestaña Zonas', sub:'Explora cada zona de tu casa (cocina, baño, sala...) y marca tareas específicas, diarias o semanales, cuando quieras.'},
+  {icon:'🐾', title:'Mascotas', sub:'Si activaste mascotas, aquí cuidas a cada gato o perro con tareas propias: arenero o paseo, comida, cepillado y más.'},
+  {icon:'🌷', title:'Tu jardín', sub:'Cada día que completes tu primera tarea, ganas una planta nueva y al azar para tu colección. Revisa "Logros" para verla crecer.'},
+  {icon:'🔔', title:'Recordatorios', sub:'Activa notificaciones diarias desde Ajustes para que no se te olvide tu rutina, a la hora que tú elijas.'},
+  {icon:'⚙️', title:'Todo es tuyo', sub:'Desde Ajustes puedes agregar o quitar tareas, cambiar tu nombre, y volver a ver este recorrido cuando quieras.'},
+];
+
+function startOnboarding(isReplay){
+  ob = {step:0, petChoice: state.petsEnabled ? 'yes' : 'none', petName:''};
+  ob.isReplay = !!isReplay;
+  document.getElementById('onboardOverlay').style.display = 'flex';
+  renderOnboardStep();
+}
+function totalObSteps(){ return 3 + TOUR_STEPS.length; } // welcome, name, pets, + tour
+function renderDots(){
+  const total = totalObSteps();
+  document.getElementById('onboardDots').innerHTML = Array.from({length: total}).map((_,i)=>
+    `<div class="onboard-dot ${i===ob.step?'active':''}"></div>`
+  ).join('');
+}
+function renderOnboardStep(){
+  const body = document.getElementById('onboardBody');
+  const footer = document.getElementById('onboardFooterRow');
+  renderDots();
+
+  if(ob.step===0){
+    body.innerHTML = `
+      <div class="onboard-icon">🌱</div>
+      <div class="onboard-title">Bienvenido a<br>Cultiva tu Hogar</div>
+      <div class="onboard-sub">Convierte ordenar la casa y cuidar a tus mascotas en un juego. Cada tarea suma XP, hace crecer tu jardín y desbloquea logros.</div>`;
+    footer.innerHTML = `<button class="btn" id="obNext">Comenzar</button>`;
+    document.getElementById('obNext').addEventListener('click', ()=>{ ob.step=1; renderOnboardStep(); });
+    return;
+  }
+
+  if(ob.step===1){
+    body.innerHTML = `
+      <div class="onboard-icon">👋</div>
+      <div class="onboard-title">¿Cómo te llamamos?</div>
+      <div class="onboard-sub">Usaremos tu nombre para saludarte en la app.</div>
+      <input class="onboard-input form-input" id="obName" placeholder="Tu nombre" value="${state.profile.name||''}">`;
+    footer.innerHTML = `<div class="onboard-footer-row"><button class="btn secondary" id="obBack">Atrás</button><button class="btn" id="obNext">Siguiente</button></div>`;
+    document.getElementById('obBack').addEventListener('click', ()=>{ ob.step=0; renderOnboardStep(); });
+    document.getElementById('obNext').addEventListener('click', ()=>{
+      const v = document.getElementById('obName').value.trim();
+      state.profile.name = v;
+      ob.step=2; renderOnboardStep();
+    });
+    return;
+  }
+
+  if(ob.step===2){
+    const opts = [
+      {v:'none', e:'🚫', l:'Sin mascotas'},
+      {v:'cat', e:'🐱', l:'Tengo gato(s)'},
+      {v:'dog', e:'🐶', l:'Tengo perro(s)'},
+      {v:'both', e:'🐾', l:'Tengo ambos'},
+    ];
+    body.innerHTML = `
+      <div class="onboard-icon">🐾</div>
+      <div class="onboard-title">¿Tienes mascotas?</div>
+      <div class="onboard-sub">Activaremos una pestaña con tareas de cuidado especiales para ellas.</div>
+      <div class="onboard-opts">
+        ${opts.map(o=>`<div class="onboard-opt ${ob.petChoice===o.v?'selected':''}" data-v="${o.v}"><span class="oe">${o.e}</span>${o.l}</div>`).join('')}
+      </div>
+      ${ob.petChoice!=='none' ? `<div class="pet-name-onboard"><input class="form-input" id="obPetName" placeholder="Nombre de tu mascota" value="${ob.petName}"></div>` : ''}
+    `;
+    footer.innerHTML = `<div class="onboard-footer-row"><button class="btn secondary" id="obBack">Atrás</button><button class="btn" id="obNext">Siguiente</button></div>`;
+    body.querySelectorAll('.onboard-opt').forEach(el=>{
+      el.addEventListener('click', ()=>{ ob.petChoice = el.getAttribute('data-v'); renderOnboardStep(); });
+    });
+    document.getElementById('obBack').addEventListener('click', ()=>{ ob.step=1; renderOnboardStep(); });
+    document.getElementById('obNext').addEventListener('click', ()=>{
+      const nameEl = document.getElementById('obPetName');
+      if(nameEl) ob.petName = nameEl.value.trim();
+      applyOnboardPets();
+      ob.step=3; renderOnboardStep();
+    });
+    return;
+  }
+
+  // Tour steps
+  const tourIdx = ob.step - 3;
+  if(tourIdx < TOUR_STEPS.length){
+    const s = TOUR_STEPS[tourIdx];
+    body.innerHTML = `
+      <div class="onboard-icon">${s.icon}</div>
+      <div class="onboard-title">${s.title}</div>
+      <div class="onboard-sub">${s.sub}</div>`;
+    const isLast = tourIdx === TOUR_STEPS.length-1;
+    footer.innerHTML = `<div class="onboard-footer-row">
+      <button class="btn secondary" id="obBack">Atrás</button>
+      <button class="btn" id="obNext">${isLast ? '¡Empezar a ordenar!' : 'Siguiente'}</button>
+    </div>`;
+    document.getElementById('obBack').addEventListener('click', ()=>{ ob.step--; renderOnboardStep(); });
+    document.getElementById('obNext').addEventListener('click', ()=>{
+      if(isLast) finishOnboarding(); else { ob.step++; renderOnboardStep(); }
+    });
+  }
+}
+function applyOnboardPets(){
+  if(ob.petChoice==='none'){
+    state.petsEnabled = false;
+  } else {
+    state.petsEnabled = true;
+    if(state.pets.length===0){
+      const name = ob.petName || 'Michi';
+      if(ob.petChoice==='cat') state.pets.push({id:uid(), name, type:'cat'});
+      else if(ob.petChoice==='dog') state.pets.push({id:uid(), name, type:'dog'});
+      else if(ob.petChoice==='both'){
+        state.pets.push({id:uid(), name:name||'Michi', type:'cat'});
+        state.pets.push({id:uid(), name:'Firulais', type:'dog'});
+      }
+    }
+  }
+  saveState();
+}
+function finishOnboarding(){
+  state.profile.onboarded = true;
+  saveState();
+  document.getElementById('onboardOverlay').style.display = 'none';
+  renderAll();
+  activateTab('inicio');
+  if(!ob.isReplay) showToast('🌱 ¡Todo listo! Empecemos a ordenar');
+}
+
+// ---------- SERVICE WORKER ----------
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{ /* ok si no está hosteado aún */ });
+  });
+}
+
+loadState();
+})();
+</script>
+</body>
+</html>
